@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pydantic
+psutil
+google-generativeai
+edge-tts
+duckduckgo-search
+playwright
+python-multipart
+pywin32
+requests
+aiofiles
+pyautogui

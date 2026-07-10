@@ -1,0 +1,10 @@
+{
+  "llm_provider": "gemini",
+  "ollama_model": "qwen2.5:7b",
+  "gemini_api_key": "",
+  "voice_pack": "Cute Girl",
+  "safe_mode": true,
+  "voice_name": "en-US-JennyNeural",
+  "ollama_url": "http://localhost:11434",
+  "gemini_model": "gemini-2.5-flash"
+}

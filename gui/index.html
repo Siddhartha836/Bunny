@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bunny</title>
+  <link rel="icon" type="image/png" href="/bunny_circle.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="glow-bg">
+    <div class="blob blob-purple"></div>
+    <div class="blob blob-blue"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header glass">
+      <div class="brand">
+        <img src="/bunny_logo.png" alt="Bunny Logo" class="brand-logo">
+        <div class="brand-text">
+          <h1>BUNNY</h1>
+          <span>LOCAL DESKTOP AI AGENT</span>
+        </div>
+      </div>
+      <div class="status-panel">
+        <a href="/voice.html" class="btn btn-primary voice-mode-btn" style="font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 1.5px; padding: 8px 16px; margin-right: 16px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+          VOICE MODE
+        </a>
+        <div class="status-badge connected" id="connection-status">
+          <span class="dot"></span> Backend Connected
+        </div>
+        <div class="status-badge provider" id="active-provider">
+          Gemini API
+        </div>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Left Panel: System Stats -->
+      <aside class="panel left-panel glass">
+        <div class="panel-header">
+          <h3>SYSTEM DASHBOARD</h3>
+        </div>
+        <div class="left-panel-content">
+          <div class="stats-container">
+            <!-- Jarvis HUD Circular Dials -->
+            <div class="hud-dials-row">
+              <!-- CPU Dial -->
+              <div class="hud-dial-card">
+                <svg class="dial-svg" viewBox="0 0 100 100">
+                  <circle class="dial-track" cx="50" cy="50" r="40" />
+                  <circle class="dial-fill fill-cpu" id="circle-cpu" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                </svg>
+                <div class="dial-info">
+                  <span class="dial-value" id="stat-cpu">0%</span>
+                  <span class="dial-label">CPU LOAD</span>
+                </div>
+              </div>
+              
+              <!-- RAM Dial -->
+              <div class="hud-dial-card">
+                <svg class="dial-svg" viewBox="0 0 100 100">
+                  <circle class="dial-track" cx="50" cy="50" r="40" />
+                  <circle class="dial-fill fill-ram" id="circle-ram" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                </svg>
+                <div class="dial-info">
+                  <span class="dial-value" id="stat-ram">0.0 GB</span>
+                  <span class="dial-label">RAM USED</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Disk -->
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="label">Disk space (C:)</span>
+                <span class="value" id="stat-disk">0 / 0 GB free</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress progress-pink" id="bar-disk" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Battery -->
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="label">Battery Status</span>
+                <span class="value" id="stat-battery">N/A</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress progress-green" id="bar-battery" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Extra Stats -->
+            <div class="extra-stats">
+              <div class="extra-row">
+                <span class="sublabel">Running Processes</span>
+                <span class="subvalue" id="stat-processes">0</span>
+              </div>
+              <div class="extra-row">
+                <span class="sublabel">System Uptime</span>
+                <span class="subvalue" id="stat-uptime">0h 0m</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- AI Companion Mascot Widget -->
+          <div class="companion-viewer">
+            <h4>BUNNY COMPANION</h4>
+            <div class="companion-frame">
+              <div class="companion-aura"></div>
+              <img class="companion-avatar-img" src="/bunny_girl.png" alt="Bunny Girl Assistant">
+            </div>
+          </div>
+          
+          <!-- Screenshot Viewer inside left panel -->
+          <div class="screenshot-viewer">
+            <h4>LAST SCREENSHOT</h4>
+            <div class="screenshot-frame">
+              <img id="screenshot-img" src="/gui/screenshot.png" alt="No screenshot taken yet" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\' viewBox=\'0 0 200 120\'><rect width=\'200\' height=\'120\' fill=\'%23111422\'/><text x=\'100\' y=\'65\' fill=\'%23444866\' font-family=\'sans-serif\' font-size=\'10\' text-anchor=\'middle\'>No Screen Capture</text></svg>'">
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Panel: Chat Interface -->
+      <section class="panel center-panel glass">
+        <div class="panel-header">
+          <h3>CONVERSATION</h3>
+          <button class="btn btn-secondary clear-btn" id="btn-clear-chat">Clear History</button>
+        </div>
+        
+        <div class="chat-container" id="chat-messages">
+          <!-- Bunny Intro -->
+          <div class="message bunny">
+            <div class="avatar img-avatar"><img src="/bunny_girl_happy.png" alt="Bunny"></div>
+            <div class="bubble">
+              <p>Hi! I'm <strong>Bunny</strong>, your AI desktop assistant. I can help you open programs, search the internet, control your desktop, or write scripts. Just type a request or click the mic button below to talk to me!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tool-alert hidden" id="tool-status-alert">
+          <span class="spinner"></span>
+          <span class="alert-text" id="tool-alert-msg">Running system command...</span>
+        </div>
+
+        <!-- Chat Input Form -->
+        <div class="input-area">
+          <button class="btn-icon" id="btn-voice-toggle" title="Toggle Voice Output (TTS)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="speaker-on-icon"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="speaker-off-icon hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+          </button>
+          
+          <input type="text" id="chat-input" placeholder="Type a prompt for Bunny..." autocomplete="off">
+          
+          <button class="btn-icon btn-mic" id="btn-mic-input" title="Speech to Text (Microphone)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mic-icon"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            <span class="mic-ripple hidden"></span>
+          </button>
+          
+          <button class="btn btn-primary" id="btn-send">Send</button>
+        </div>
+      </section>
+
+      <!-- Right Panel: Settings & Console -->
+      <aside class="panel right-panel glass">
+        <div class="panel-header">
+          <h3>SETTINGS & CONSOLE</h3>
+        </div>
+        
+        <!-- Settings Panel -->
+        <div class="settings-box">
+          <div class="setting-row">
+            <label for="select-provider">LLM Brain</label>
+            <select id="select-provider">
+              <option value="gemini">Gemini API (Cloud)</option>
+              <option value="ollama">Ollama (Local Model)</option>
+              <option value="mock">Offline / Demo Mode</option>
+            </select>
+          </div>
+          
+          <div class="setting-row" id="row-ollama-model">
+            <label for="input-ollama-model">Ollama Model</label>
+            <input type="text" id="input-ollama-model" placeholder="qwen2.5:7b">
+          </div>
+          
+          <div class="setting-row" id="row-gemini-key">
+            <label for="input-gemini-key">Gemini API Key</label>
+            <input type="password" id="input-gemini-key" placeholder="AIzaSy...">
+          </div>
+
+          <div class="setting-row">
+            <label for="select-voice">Voice Pack</label>
+            <select id="select-voice">
+              <option value="Cute Girl">Cute Girl (Jenny)</option>
+              <option value="Calm Girl">Calm Girl (Aria)</option>
+              <option value="Anime Girl">Anime Girl (Nanami)</option>
+              <option value="Young Boy">Young Boy (Ana)</option>
+              <option value="Deep Voice">Deep Voice (Guy)</option>
+              <option value="Robot">Robot (Steffan)</option>
+            </select>
+          </div>
+          
+          <div class="setting-row toggle-row">
+            <span class="toggle-label">Require Confirm (Safe Mode)</span>
+            <label class="switch">
+              <input type="checkbox" id="check-safe-mode" checked>
+              <span class="slider round"></span>
+            </label>
+          </div>
+          
+          <button class="btn btn-primary btn-save" id="btn-save-settings">Apply Settings</button>
+        </div>
+
+        <!-- Terminal Console Logs -->
+        <div class="console-box">
+          <div class="console-header">
+            <h4>EXECUTION CONSOLE</h4>
+            <button class="console-clear-btn" id="btn-clear-console">Clear</button>
+          </div>
+          <div class="console-body" id="console-logs">
+            <div class="log-line system">[SYSTEM] Console active. Awaiting logs...</div>
+          </div>
+        </div>
+      </aside>
+      <!-- High Risk Action Permission Modal -->
+      <div class="modal-overlay hidden" id="permission-modal">
+        <div class="modal-box glass">
+          <div class="modal-header">
+            <h3>🛡️ SECURITY AUTHORIZATION</h3>
+          </div>
+          <div class="modal-body">
+            <p>Bunny has requested permission to execute a high-risk action:</p>
+            <div class="action-details">
+              <div class="detail-row">
+                <span class="detail-label">Action:</span>
+                <span class="detail-value text-red" id="perm-action-name">N/A</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Arguments:</span>
+                <pre class="detail-pre" id="perm-action-args">{}</pre>
+              </div>
+            </div>
+            <p class="warning-text">⚠️ Warning: Authorizing this command grants full system privilege to execute on your machine.</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-danger" id="btn-reject-perm">Deny Action</button>
+            <button class="btn btn-success" id="btn-approve-perm">Approve & Execute</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>

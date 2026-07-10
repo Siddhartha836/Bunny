@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.db
+preferences.db
+chat_history.db
+scratch/
+node_modules/
+public_url.txt
+gui/screenshot.png
+gui/scratch/
+.idea/
+.vscode/

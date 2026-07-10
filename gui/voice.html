@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bunny</title>
+  <link rel="icon" type="image/png" href="/bunny_circle.png">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    /* Fullscreen Wallpaper styles */
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #080a16;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Ambient Camera Background */
+    .camera-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #webcam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.15;
+      filter: blur(15px) contrast(1.2) saturate(0.8);
+      transform: scale(1.1); /* Prevent blurred edges */
+      transition: opacity 0.5s ease;
+    }
+
+    /* Cybernetic Grid Overlay */
+    .hud-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      background-image: 
+        linear-gradient(rgba(18, 22, 47, 0.4) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 22, 47, 0.4) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Radial Gradient Mask to focus center */
+    .radial-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      background: radial-gradient(circle, transparent 20%, rgba(8, 10, 22, 0.9) 85%);
+      pointer-events: none;
+    }
+
+    /* Immersive Container */
+    .assistant-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 30px;
+      box-sizing: border-box;
+    }
+
+    /* Header Nav */
+    .voice-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+    }
+
+    .voice-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      background: linear-gradient(135deg, #00f2fe, #9d4ede);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+
+    /* Center Section: Avatar & Visualizer */
+    .avatar-wrapper {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #visualizer-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    /* Cute Bunny Girl Mascot styling */
+    .bunny-girl-container {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bunny-girl-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 13;
+      transition: all 0.3s ease;
+    }
+
+    .avatar-aura-ring {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      background: linear-gradient(var(--panel-bg, #0c0d16), var(--panel-bg, #0c0d16)) padding-box,
+                  linear-gradient(135deg, #ff0844, #38bdf8, #818cf8, #34d399, #ff0844) border-box;
+      background-size: 400% 400%;
+      z-index: 11;
+      animation: rotate-ring 12s linear infinite, rgb-flow 8s ease infinite;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+    }
+
+    @keyframes rotate-ring {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes rotate-ring-reverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes rgb-flow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Holographic Jarvis HUD rings */
+    .hud-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 189, 248, 0.15);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .hud-ring-outer {
+      width: 330px;
+      height: 330px;
+      border: 1px solid rgba(56, 189, 248, 0.08);
+      border-top-color: rgba(56, 189, 248, 0.3);
+      border-bottom-color: rgba(56, 189, 248, 0.3);
+      animation: rotate-ring 24s linear infinite;
+    }
+    .hud-ring-middle {
+      width: 280px;
+      height: 280px;
+      border: 1.5px dashed rgba(129, 140, 248, 0.12);
+      animation: rotate-ring-reverse 18s linear infinite;
+    }
+    .hud-ring-inner {
+      width: 245px;
+      height: 245px;
+      border: 1px double rgba(56, 189, 248, 0.2);
+      border-left-color: transparent;
+      border-right-color: transparent;
+      animation: rotate-ring 8s linear infinite;
+    }
+
+    /* Floating telemetry panels */
+    .hud-overlay-container {
+      position: absolute;
+      top: 140px;
+      bottom: 250px;
+      left: 60px;
+      right: 60px;
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hud-panel {
+      width: 190px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: auto;
+      border-radius: 8px;
+    }
+
+    .hud-panel-header {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+    }
+
+    .hud-panel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+
+    .hud-label {
+      color: var(--text-secondary);
+    }
+
+    .hud-val {
+      font-weight: 600;
+    }
+
+    .text-cyan {
+      color: #38bdf8 !important;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Emotion classes applied to bunny-girl-img */
+    .bunny-girl-img.emotion-idle {
+      animation: breath 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(157, 78, 221, 0.6));
+    }
+
+    .bunny-girl-img.emotion-listening {
+      animation: listening-pulse 1.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 30px rgba(0, 242, 254, 0.8));
+    }
+
+    .bunny-girl-img.emotion-thinking {
+      animation: thinking-vibe 2s ease-in-out infinite;
+      filter: drop-shadow(0 0 25px rgba(255, 186, 8, 0.7));
+    }
+
+    .bunny-girl-img.emotion-speaking {
+      animation: speaking-bounce 0.25s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 28px rgba(255, 8, 68, 0.75));
+    }
+
+    .bunny-girl-img.emotion-happy {
+      animation: happy-bounce 0.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 32px rgba(16, 185, 129, 0.8));
+    }
+
+    /* Aura Ring matching color changes */
+    .bunny-girl-container.aura-idle .avatar-aura-ring {
+      border-color: rgba(157, 78, 221, 0.4);
+      box-shadow: inset 0 0 20px rgba(157, 78, 221, 0.1);
+    }
+    .bunny-girl-container.aura-listening .avatar-aura-ring {
+      border-color: rgba(0, 242, 254, 0.5);
+      box-shadow: inset 0 0 25px rgba(0, 242, 254, 0.2);
+    }
+    .bunny-girl-container.aura-thinking .avatar-aura-ring {
+      border-color: rgba(255, 186, 8, 0.5);
+      box-shadow: inset 0 0 25px rgba(255, 186, 8, 0.2);
+    }
+    .bunny-girl-container.aura-speaking .avatar-aura-ring {
+      border-color: rgba(255, 8, 68, 0.55);
+      box-shadow: inset 0 0 30px rgba(255, 8, 68, 0.2);
+    }
+    .bunny-girl-container.aura-happy .avatar-aura-ring {
+      border-color: rgba(16, 185, 129, 0.6);
+      box-shadow: inset 0 0 30px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Animations */
+    @keyframes breath {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.03) translateY(-4px); }
+    }
+    @keyframes listening-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes thinking-vibe {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      50% { transform: rotate(2deg) translateY(-2px); }
+    }
+    @keyframes speaking-bounce {
+      from { transform: scale(1) translateY(0); }
+      to { transform: scale(1.05) translateY(-5px); }
+    }
+    @keyframes happy-bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-16px) scale(1.05); }
+    }
+
+    /* Subtitles Drawer */
+    .subtitles-drawer {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(20, 24, 46, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .sub-row {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .sub-user {
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .sub-bunny {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    /* Pulsing Emotion Tag */
+    .emotion-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 0 auto;
+    }
+
+    .badge-idle { background: rgba(157, 78, 221, 0.15); color: #9d4ede; border: 1px solid rgba(157, 78, 221, 0.3); }
+    .badge-listening { background: rgba(0, 242, 254, 0.15); color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.3); animation: flash 1s infinite alternate; }
+    .badge-thinking { background: rgba(255, 186, 8, 0.15); color: #ffba08; border: 1px solid rgba(255, 186, 8, 0.3); }
+    .badge-speaking { background: rgba(255, 8, 68, 0.15); color: #ff0844; border: 1px solid rgba(255, 8, 68, 0.3); }
+    .badge-happy { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    @keyframes flash {
+      from { opacity: 0.6; }
+      to { opacity: 1; }
+    }
+
+    /* Controls Row */
+    .controls-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .btn-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(20, 24, 46, 0.5);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-circle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      transform: scale(1.05);
+    }
+
+    .btn-circle.active-green {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #10b981;
+    }
+
+    .btn-circle.active-red {
+      background: rgba(255, 8, 68, 0.15);
+      border-color: rgba(255, 8, 68, 0.4);
+      color: #ff0844;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Camera Layer -->
+  <div class="camera-container">
+    <video id="webcam-video" autoplay playsinline muted></video>
+    <div class="hud-grid"></div>
+    <div class="radial-overlay"></div>
+  </div>
+
+  <!-- Foreground assistant interface -->
+  <div class="assistant-viewport">
+    
+    <!-- Top Nav Header -->
+    <header class="voice-header">
+      <div class="brand-group">
+        <img class="brand-logo-img" src="/bunny_logo.png" alt="Bunny logo">
+        <span class="voice-title">BUNNY</span>
+      </div>
+      
+      <a href="/" class="btn btn-secondary" style="font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 1px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+        DASHBOARD
+      </a>
+    </header>
+
+    <!-- Center Mascot Section -->
+    <div class="avatar-wrapper">
+      <canvas id="visualizer-canvas"></canvas>
+      
+      <!-- Holographic Jarvis HUD background concentric ring system -->
+      <div class="hud-ring hud-ring-outer"></div>
+      <div class="hud-ring hud-ring-middle"></div>
+      <div class="hud-ring hud-ring-inner"></div>
+      
+      <!-- Chibi Bunny Girl Image Widget with Dynamic Aura & Emotions -->
+      <div class="bunny-girl-container aura-idle" id="bunny-girl-avatar">
+        <!-- Orbit Ring background -->
+        <div class="avatar-aura-ring"></div>
+        <img class="bunny-girl-img emotion-idle" id="bunny-girl-img" src="/bunny_girl.png" alt="Bunny Girl Mascot">
+      </div>
+    </div>
+
+    <!-- Floating Jarvis HUD Telemetry Overlays -->
+    <div class="hud-overlay-container">
+      <!-- Left Telemetry Panel -->
+      <div class="hud-panel hud-left glass">
+        <div class="hud-panel-header">CORE_TELEMETRY</div>
+        <div class="hud-panel-row"><span class="hud-label">SYSTEM</span><span class="hud-val text-cyan">NOMINAL</span></div>
+        <div class="hud-panel-row"><span class="hud-label">BRAIN</span><span class="hud-val text-cyan" id="hud-val-provider">MOCK</span></div>
+        <div class="hud-panel-row"><span class="hud-label">VOICE</span><span class="hud-val text-cyan">ACTIVE</span></div>
+        <div class="hud-panel-row"><span class="hud-label">FPS</span><span class="hud-val text-cyan">60.00</span></div>
+      </div>
+      
+      <!-- Right Diagnostics Panel -->
+      <div class="hud-panel hud-right glass">
+        <div class="hud-panel-header">DIAGNOSTICS</div>
+        <div class="hud-panel-row"><span class="hud-label">CPU_CORE</span><span class="hud-val text-cyan" id="hud-val-cpu">0.0%</span></div>
+        <div class="hud-panel-row"><span class="hud-label">RAM_USED</span><span class="hud-val text-cyan" id="hud-val-ram">0.0%</span></div>
+        <div class="hud-panel-row"><span class="hud-label">SAFE_MODE</span><span class="hud-val text-cyan">ON</span></div>
+        <div class="hud-panel-row"><span class="hud-label">UPTIME</span><span class="hud-val text-cyan" id="hud-val-uptime">0h 0m</span></div>
+      </div>
+    </div>
+
+    <!-- Bottom Transcript Control Section -->
+    <div class="subtitles-drawer">
+      <div class="emotion-badge badge-idle" id="avatar-emotion-label">Idle</div>
+      
+      <div class="sub-row">
+        <div class="sub-user" id="sub-user-text">Say something to Bunny...</div>
+      </div>
+      
+      <div class="sub-row">
+        <div class="sub-bunny" id="sub-bunny-text">"Hi! Press the microphone to talk."</div>
+      </div>
+
+      <!-- Control Button Bar -->
+      <div class="controls-row">
+        <!-- Toggle Camera -->
+        <button class="btn-circle active-green" id="btn-toggle-camera" title="Toggle Webcam Ambient Overlay">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        </button>
+
+        <!-- Toggle Speech mic -->
+        <button class="btn-circle active-red" id="btn-toggle-mic" title="Toggle Listening Model">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mic-on-svg"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+        </button>
+
+        <!-- Force Wake/Speak -->
+        <button class="btn-circle" id="btn-force-prompt" title="Type a Command">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/voice.js"></script>
+</body>
+</html>
